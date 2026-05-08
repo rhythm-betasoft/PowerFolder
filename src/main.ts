@@ -1,7 +1,9 @@
 import { createApp } from 'vue'
 import App from './App.vue'
 import router from './router';
-
+import { createPinia } from "pinia";
+import piniaPersist from "pinia-plugin-persistedstate";
+import { useLocaleStore } from "@/store/locale"
 import { IonicVue } from '@ionic/vue';
 
 /* Core CSS required for Ionic components to work properly */
@@ -33,11 +35,20 @@ import '@ionic/vue/css/palettes/dark.system.css';
 
 /* Theme variables */
 import './theme/variables.css';
+import { addIcons } from "ionicons";
+import * as allIcons from "ionicons/icons";
 
+addIcons(allIcons);
+const pinia = createPinia();
+pinia.use(piniaPersist);
 const app = createApp(App)
   .use(IonicVue)
-  .use(router);
-
+  .use(router)
+  .use(pinia);
+const localeStore=useLocaleStore();
+app.config.globalProperties.$t = (key: string) =>
+  localeStore.translations[key] || key;
 router.isReady().then(() => {
   app.mount('#app');
 });
+localeStore.initLocale()
